@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="build" content="ayu-library-20261206">
+<title>小さな書斎 ― あゆさんの本棚</title>
+<link rel="icon" type="image/webp" href="icon.webp">
+<link rel="apple-touch-icon" href="icon.webp">
+<style>
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --night: #06070b;
+  --glass-line: rgba(255, 236, 200, 0.10);
+  --ink: #f4f1ea;
+  --ink-2: rgba(244, 241, 234, 0.72);
+  --ink-3: rgba(244, 241, 234, 0.48);
+  --gold: #e3b867;
+  --gold-rgb: 227, 184, 103;
+  --gold-deep: #a37a2c;
+  --on-accent: #14100a;
+  --panel-rgb: 14, 16, 22;
+  --lamp-o: .55;
+}
+* { box-sizing: border-box; }
+html { touch-action: manipulation; }
+html, body { height: 100%; }
+body {
+  margin: 0; color: var(--ink); background: var(--night);
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; }
+button:active:not(:disabled) { opacity: .72; }
+
+/* ================= 小さな書斎（本棚） ================= */
+.shelf { position: fixed; inset: 0; z-index: 39; display: flex; flex-direction: column; color: var(--ink);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(var(--panel-rgb), .97) 0%, var(--night) 78%);
+  padding: var(--safe-top) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.shf-glow { position: absolute; left: 50%; top: -150px; width: 760px; height: 400px; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255, 190, 96, .8), rgba(255, 156, 64, .26) 46%, rgba(255, 156, 64, 0) 70%); opacity: var(--lamp-o, .5); }
+.shf-lamp { position: absolute; left: 50%; top: 0; transform: translateX(-50%); pointer-events: none; z-index: 1; }
+.shf-lamp .cord { display: block; width: 2px; height: 26px; margin: 0 auto; background: #453217; }
+.shf-lamp .shade { display: block; width: 66px; height: 30px; margin: 0 auto; background: linear-gradient(180deg, #6b4e27, #38260e); clip-path: polygon(37% 0, 63% 0, 94% 100%, 6% 100%); }
+.shf-lamp .bulb { display: block; width: 13px; height: 13px; margin: -3px auto 0; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #fff3cf, #ffb84f 72%, #dd8a1d); box-shadow: 0 0 16px 5px rgba(255, 182, 82, .5); }
+.shf-bar { position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 14px; padding: 20px 22px 4px; }
+.shf-title { font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  font-size: 26px; font-weight: 700; letter-spacing: .22em; color: var(--gold); white-space: nowrap;
+  text-shadow: 0 0 18px rgba(var(--gold-rgb), .35); }
+.shf-title::after { content: ""; display: block; height: 1px; margin-top: 6px;
+  background: linear-gradient(90deg, rgba(var(--gold-rgb), .85), rgba(var(--gold-rgb), 0)); }
+.shf-sub { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 3px; }
+.shf-ded { margin-left: auto; align-self: center; flex: none;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 12px; letter-spacing: .18em; color: #38220c;
+  background: linear-gradient(180deg, #dcb87e, #bd9250); border: 1px solid rgba(70, 44, 14, .6); border-radius: 3px; padding: 4px 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 220, .75), 0 1px 2px rgba(0, 0, 0, .4); }
+.shf-body { position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 40px; padding: 18px 20px 34px; }
+.shf-unit { width: min(1120px, 100%); margin: 0 auto; flex: none; }
+.shf-unit:first-child { margin-top: auto; }
+.shf-unit:last-child { margin-bottom: auto; }
+.shf-row { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 10px; padding: 0 16px; }
+.shf-board { position: relative; height: 26px; border-radius: 4px;
+  background: linear-gradient(180deg, #9a6c3c 0%, #7c5228 32%, #5e3b1b 74%, #482b10 100%);
+  box-shadow: 0 14px 22px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 226, 175, .45), inset 0 -6px 10px rgba(0, 0, 0, .35); }
+.shf-board::before { content: ""; position: absolute; inset: 0; border-radius: 4px; opacity: .4;
+  background: repeating-linear-gradient(93deg, rgba(58, 32, 8, .28) 0 3px, rgba(0, 0, 0, 0) 3px 11px, rgba(255, 216, 160, .12) 11px 13px, rgba(0, 0, 0, 0) 13px 27px); }
+.shf-plate { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 1;
+  font-size: 11px; font-weight: 800; letter-spacing: .1em; color: #38220c; white-space: nowrap;
+  background: linear-gradient(180deg, #dcb87e, #bd9250); border: 1px solid rgba(70, 44, 14, .6); border-radius: 3px; padding: 2px 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 246, 220, .75), 0 1px 2px rgba(0, 0, 0, .4); }
+.shf-book { --acc: var(--gold); --rgb: 227, 184, 103; --deep: #3a2c10; --mid: #6b551f;
+  position: relative; flex: 1 1 0; min-width: 34px; max-width: 200px; overflow: hidden;
+  cursor: pointer; color: #f5ecd9; padding: 30px 2px 12px;
+  border: 1px solid rgba(0, 0, 0, .55); border-radius: 3px 5px 5px 3px;
+  border-top: 3px solid var(--acc); border-bottom: 3px solid var(--acc);
+  background: linear-gradient(90deg, var(--deep), var(--mid) 55%, var(--deep));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), 0 6px 10px rgba(0, 0, 0, .35);
+  display: flex; flex-direction: column; align-items: center; transition: transform .2s ease, box-shadow .2s ease; }
+.shf-book[data-book="first"] { --acc: #8fd8a8; --rgb: 143, 216, 168; --deep: #13351f; --mid: #1e5631; }
+.shf-book[data-book="gold"] { --acc: #e6c27a; --rgb: 230, 194, 122; --deep: #42320e; --mid: #7a5f1e; }
+.shf-book[data-book="usdjpy"] { --acc: #a9bdf0; --rgb: 169, 189, 240; --deep: #1a2950; --mid: #2e4a86; }
+.shf-book[data-book="pattern"] { --acc: #9cc996; --rgb: 156, 201, 150; --deep: #203d1e; --mid: #3a6b34; }
+.shf-book[data-book="fvg"] { --acc: #c8b6ec; --rgb: 200, 182, 236; --deep: #2e2154; --mid: #4e3a8c; }
+.shf-book[data-book="tax"] { --acc: #e7a98c; --rgb: 231, 169, 140; --deep: #4e2712; --mid: #84462a; }
+.shf-book[data-book="retire"] { --acc: #e9a9c4; --rgb: 233, 169, 196; --deep: #4c1d33; --mid: #84355a; }
+.shf-book[data-book="walls"] { --acc: #64c2a3; --rgb: 100, 194, 163; --deep: #123a2e; --mid: #226b52; }
+.shf-book[data-book="fire"] { --acc: #e2703a; --rgb: 226, 112, 58; --deep: #4d1f05; --mid: #93400f; }
+.shf-book[data-book="safetynet"] { --acc: #5cb87a; --rgb: 92, 184, 122; --deep: #17452a; --mid: #2c6e44; }
+.shf-book[data-book="loan"] { --acc: #c07f3e; --rgb: 192, 127, 62; --deep: #422a0d; --mid: #7e4f1c; }
+.shf-book[data-book="aiside"] { --acc: #7d7bf0; --rgb: 125, 123, 240; --deep: #232055; --mid: #4a3ec2; }
+.shf-book[data-book="med"] { --acc: #4f96b4; --rgb: 79, 150, 180; --deep: #17333f; --mid: #2c5d72; }
+.shf-book[data-book="safety"] { --acc: #c9971c; --rgb: 201, 151, 28; --deep: #3a2c07; --mid: #7d5c0d; }
+.shf-book[data-book="disaster"] { --acc: #2f5aa8; --rgb: 47, 90, 168; --deep: #101f3c; --mid: #1e3c74; }
+.shf-book[data-book="indicators"] { --acc: #c0455a; --rgb: 192, 69, 90; --deep: #38121c; --mid: #6e2436; }
+.shf-book[data-book="regime"] { --acc: #1f7a6d; --rgb: 31, 122, 109; --deep: #0d2f2a; --mid: #17594d; }
+.shf-book[data-book="parental"] { --acc: #9b5fa6; --rgb: 155, 95, 166; --deep: #33193a; --mid: #5f3168; }
+.shf-book[data-book="taxes"] { --acc: #7f9233; --rgb: 127, 146, 51; --deep: #2e3312; --mid: #4d5a1e; }
+.shf-book[data-book="labor"] { --acc: #6d7f8f; --rgb: 109, 127, 143; --deep: #232d34; --mid: #45545f; }
+.shf-book[data-book="social"] { --acc: #2e6b4f; --rgb: 46, 107, 79; --deep: #0f241a; --mid: #24513a; }
+.shf-book[data-book="company"] { --acc: #8a6d3b; --rgb: 138, 109, 59; --deep: #2a2110; --mid: #54421f; }
+.shf-book[data-book="bookkeeping"] { --acc: #5a4a7a; --rgb: 90, 74, 122; --deep: #1e1930; --mid: #463a5f; }
+.shf-book[data-book="inheritance"] { --acc: #6e5a4e; --rgb: 110, 90, 78; --deep: #2a211c; --mid: #4f4138; }
+.shf-book[data-book="insurance"] { --acc: #4f7d8a; --rgb: 79, 125, 138; --deep: #152329; --mid: #36525c; }
+.shf-book[data-book="housing"] { --acc: #a8643c; --rgb: 168, 100, 60; --deep: #2e1c10; --mid: #6e4527; }
+.shf-book[data-book="childcare"] { --acc: #c98aa6; --rgb: 201, 138, 166; --deep: #33202b; --mid: #7d5069; }
+.shf-book[data-book="credit"] { --acc: #707a8c; --rgb: 112, 122, 140; --deep: #20242b; --mid: #47505d; }
+.shf-book[data-book="nursing"] { --acc: #7a9b6d; --rgb: 122, 155, 109; --deep: #222c1d; --mid: #4d6542; }
+.shf-book[data-book="marriage"] { --acc: #b45a68; --rgb: 180, 90, 104; --deep: #2c191d; --mid: #6f3d46; }
+.shf-book[data-book="cards"] { --acc: #d98e4a; --rgb: 217, 142, 74; --deep: #26190d; --mid: #8a5f27; }
+.shf-book::before { content: ""; position: absolute; inset: 5px 4px; border: 1px solid rgba(var(--rgb), .45); border-radius: 2px; pointer-events: none; }
+.shf-book.out { transform: translateY(-16px); z-index: 3; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 18px 22px rgba(0, 0, 0, .5); }
+.shf-book:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.shf-name { writing-mode: vertical-rl; font-size: 13.5px; font-weight: 800; line-height: 1.5; letter-spacing: .08em;
+  background: linear-gradient(180deg, #fff6d8 0%, #f0d089 38%, #c49b45 56%, #f6e2a0 80%, #a37c2c 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.shf-book[data-book="gold"] .shf-name { background: linear-gradient(180deg, #fffbe9 0%, #ffe9a8 35%, #e9bc58 55%, #fff0b8 78%, #c99b35 100%);
+  -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 5px rgba(240, 208, 137, .35)); }
+.shf-badge { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); z-index: 1;
+  font-size: 13px; font-weight: 800; color: var(--acc); text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+.shf-new { position: absolute; left: 0; right: 0; bottom: 16%; z-index: 1; text-align: center;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .3em; padding: 3px 0 3px .3em; color: #2a1a05;
+  background: linear-gradient(180deg, #ffe9a8, #d9a83f); box-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
+.shf-ribbon { position: absolute; top: -2px; left: 5px; width: 11px; height: 54px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, #a31226, #d8263f 45%, #a31226); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.shf-tag { position: absolute; top: 52%; left: 50%; z-index: 2; pointer-events: none; transform: translateX(-50%) rotate(-4deg);
+  font-size: 8.5px; font-weight: 800; color: #fff; background: #c21730; border-radius: 999px; padding: 2px 6px; box-shadow: 0 2px 5px rgba(0, 0, 0, .4); white-space: nowrap; }
+/* スマホ（狭い画面）：背表紙を大きめに折り返して並べる */
+@media (max-width: 700px) {
+  .shf-bar { padding: 16px 14px 2px; gap: 8px; }
+  .shf-title { font-size: 20px; letter-spacing: .14em; }
+  .shf-sub { display: none; }
+  .shf-ded { font-size: 10.5px; padding: 3px 8px; }
+  .shf-body { gap: 26px; padding: 12px 12px 24px; }
+  .shf-row { flex-wrap: wrap; row-gap: 14px; padding: 0 8px; }
+  .shf-book { flex: 0 0 68px !important; height: 198px !important; }
+}
+
+/* ================= リーダー ================= */
+.gbook { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: radial-gradient(120% 90% at 50% 0%, #1a1712 0%, #08090c 70%); color: #2b241a;
+  padding: var(--safe-top) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.gbook[hidden] { display: none; }
+.gb-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; color: var(--ink); }
+.gb-bar .gb-title { font-size: 15px; font-weight: 700; color: var(--gold); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gb-bar .gb-btn { flex: none; }
+.gb-bar .gb-chap { font-size: 12px; color: var(--ink-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.gb-btn { font-size: 12.5px; font-weight: 700; color: var(--ink); background: rgba(255,255,255,.07); border: 1px solid var(--glass-line); border-radius: 999px; padding: 7px 13px; cursor: pointer; white-space: nowrap; }
+.gb-btn:hover { background: rgba(255,255,255,.13); }
+.gb-btn.gb-x { color: var(--on-accent); background: var(--gold); border-color: var(--gold); }
+.gb-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 14px; touch-action: pan-y; perspective: 1900px; }
+.gb-spread { position: relative; display: flex; height: 100%; max-height: 100%; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); }
+.gb-spread.turn-next { animation: gbNext .28s ease-out; } .gb-spread.turn-prev { animation: gbPrev .28s ease-out; }
+@keyframes gbNext { from { opacity: .2; transform: translateX(28px) rotateY(-4deg); } to { opacity: 1; transform: none; } }
+@keyframes gbPrev { from { opacity: .2; transform: translateX(-28px) rotateY(4deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gb-spread.turn-next, .gb-spread.turn-prev { animation: none; } .gb-flip { display: none; } }
+.gb-flip { position: absolute; z-index: 6; transform-style: preserve-3d; pointer-events: none; will-change: transform; }
+.gb-flip .gb-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.gb-flip .gb-face.back { transform: rotateY(180deg); }
+.gb-flip .gb-face .gb-page { height: 100%; }
+.gb-flip .gb-shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(60,40,10,.30), rgba(255,255,255,.12) 55%, rgba(60,40,10,.22)); animation: gbShade .58s ease-in-out forwards; }
+.gb-flip.next { transform-origin: left center; animation: gbFlipNext .58s cubic-bezier(.45,.05,.35,1) forwards; }
+.gb-flip.prev { transform-origin: right center; animation: gbFlipPrev .58s cubic-bezier(.45,.05,.35,1) forwards; }
+@keyframes gbFlipNext { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+@keyframes gbFlipPrev { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+@keyframes gbShade { 0% { opacity: 0; } 45% { opacity: 1; } 100% { opacity: 0; } }
+.gb-page { position: relative; height: 100%; background: linear-gradient(180deg, #fbf6ea, #f3ead4); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: inset 14px 0 22px -16px rgba(80,55,20,.35), inset -10px 0 18px -14px rgba(80,55,20,.25); }
+.gb-in { flex: 1; min-height: 0; padding: 26px 28px 10px; overflow: hidden; }
+.gb-page .gb-in { overflow-y: auto; }
+.gb-foot { display: flex; justify-content: space-between; gap: 10px; padding: 6px 22px 12px; font-size: 11px; color: #9a8a6c; }
+.gb-foot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gb-run { font-size: 10.5px; color: #9a8a6c; letter-spacing: .04em; margin-bottom: 10px; border-bottom: 1px solid #e3d6b8; padding-bottom: 6px; }
+.gb-nav { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 14px 12px; color: var(--ink-2); font-size: 12.5px; }
+.gb-nav .gb-btn { min-width: 92px; }
+.gb-nav .gb-btn:disabled, .gb-bar .gb-btn:disabled { opacity: .35; cursor: default; }
+#gb-pno { white-space: nowrap; }
+.gb-prog { flex: 0 1 260px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+.gb-prog i { display: block; height: 100%; background: var(--gold); width: 0; transition: width .2s; }
+.gb-measure { position: fixed; left: -9999px; top: 0; visibility: hidden; }
+@media (max-width: 600px) { .gb-bar .gb-chap { display: none; } .gb-bar { gap: 6px; padding: 10px; } .gb-btn { padding: 7px 11px; } .gb-bar .gb-title { flex: 1 1 auto; font-size: 14px; } .gb-bar .gb-btn { padding: 7px 10px; } .gb-nav { gap: 8px; } .gb-nav .gb-btn { min-width: 0; } .gb-in { padding: 20px 20px 8px; } }
+
+/* 表紙と目次 */
+.gb-cover { text-align: center; padding: 10px 0 14px; border-bottom: 2px solid #d9c89f; margin-bottom: 12px; }
+.gb-cover .gb-icon { font-size: 40px; line-height: 1.2; }
+.gb-cover small { display: block; font-size: 11px; letter-spacing: .3em; color: var(--gold-deep); margin-top: 6px; }
+.gb-cover h1 { margin: 8px 0 2px; font-size: 29px; color: #2b241a; letter-spacing: .06em; line-height: 1.3;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; }
+.gb-cover p { margin: 0; font-size: 12px; color: #7b6b52; }
+.gb-cover .gb-lead { margin: 10px auto 0; max-width: 34em; font-size: 12.5px; line-height: 1.7; color: #5d5242; text-align: left; }
+.gb-cover .gb-ver { margin-top: 8px; font-size: 10.5px; color: #a08c66; }
+.gb-cover .gb-hint { margin-top: 8px; font-size: 11px; color: #a08c66; }
+.gb-cover .gb-hint::before { content: "↔ "; font-weight: 700; color: var(--gold-deep); }
+.gb-resume { font: inherit; display: block; width: 100%; margin-top: 12px; padding: 10px; border-radius: 10px; border: 1px solid #d9c89f; background: #f0e3c2; color: #6b4f19; font-weight: 700; cursor: pointer; }
+.gb-toc { list-style: none; margin: 0; padding: 0; }
+.gb-toc li + li { border-top: 1px solid #e6dabf; }
+.gb-toc button { font: inherit; width: 100%; display: flex; align-items: baseline; gap: 10px; padding: 10px 2px; background: none; border: 0; cursor: pointer; color: #2b241a; text-align: left; }
+.gb-toc button:hover { background: rgba(163,122,44,.08); }
+.gb-toc i { font-style: normal; font-weight: 800; color: var(--gold-deep); width: 3.6em; flex: none; white-space: nowrap; }
+.gb-toc b { font-size: 14.5px; }
+.gb-toc small { display: block; font-size: 11px; color: #8d7d61; font-weight: 400; margin-top: 2px; }
+.gb-toc em { margin-left: auto; font-style: normal; font-size: 12px; color: #8d7d61; white-space: nowrap; }
+.gb-toch { font-size: 11px; font-weight: 800; letter-spacing: .22em; color: var(--gold-deep); margin: 2px 0 6px; }
+
+/* 章とレッスン */
+.gb-chhead { margin: 2px 0 14px; }
+.gb-chhead small { display: block; font-size: 12px; font-weight: 700; color: var(--gold-deep); letter-spacing: .12em; }
+.gb-chhead h2 { margin: 4px 0 4px; font-size: 24px; color: #2b241a; line-height: 1.25; }
+.gb-chhead p { margin: 0; font-size: 12.5px; color: #7b6b52; }
+.gb-term { padding: 9px 0 12px; border-bottom: 1px dashed #e0d2b2; }
+.gb-term:last-child { border-bottom: 0; }
+.gb-term h3 { margin: 0; font-size: 16px; color: #2b241a; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.gb-term h3 span { font-size: 11.5px; font-weight: 600; color: var(--gold-deep); }
+.gb-term p { margin: 5px 0 0; font-size: 13.5px; line-height: 1.75; color: #3c3326; }
+.lt h3 { gap: 8px; align-items: center; }
+.lt .lt-no { font-style: normal; font-size: 11px; font-weight: 700; color: var(--bk-ink, var(--gold-deep)); letter-spacing: .04em; }
+.lt-lv { margin-left: auto; font-style: normal; font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.lt-lv.lv1 { background: var(--bk-ink, var(--gold-deep)); color: #fff; } .lt-lv.lv2 { border: 1px solid var(--bk-ink, var(--gold-deep)); color: var(--bk-ink, var(--gold-deep)); } .lt-lv.lv3 { border: 1px dashed #9a8a6c; color: #7b6b52; }
+.lt-aka { margin: 2px 0 0; font-size: 11.5px; color: #8d7d61; }
+.lt-simple { margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: #2b241a; font-weight: 600; }
+.lt-simple b { display: block; font-size: 10.5px; letter-spacing: .08em; color: var(--bk-ink, var(--gold-deep)); }
+.lt-body, .lt-guide p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.75; color: #3c3326; }
+.lt-guide h4 { margin: 14px 0 0; font-size: 14.5px; color: #2b241a; }
+.lt-fig { display: block; width: 100%; margin: 10px 0 2px; padding: 0; border: 1px solid #e3dccb; border-radius: 10px; background: #f4f7f8; cursor: zoom-in; overflow: hidden; font: inherit; }
+.lt-fig img { display: block; width: 100%; height: auto; }
+.lt-fig small { display: block; padding: 3px 8px 4px; font-size: 10px; color: #8d7d61; text-align: right; background: #fbf8f0; border-top: 1px solid #ece4d2; }
+.gbook.bk-cards .lt-fig img { width: auto; max-width: 100%; max-height: 52vh; margin: 0 auto; }
+.lt-dl { margin: 8px 0 0; display: grid; grid-template-columns: 7.2em 1fr; gap: 6px 10px; font-size: 13px; line-height: 1.65; }
+.lt-dl dt { font-size: 11px; font-weight: 700; color: var(--bk-ink, var(--gold-deep)); padding-top: 2px; }
+.lt-dl dd { margin: 0; color: #3c3326; }
+@media (max-width: 480px) { .lt-dl { grid-template-columns: 1fr; gap: 0; } .lt-dl dd { margin-bottom: 6px; } }
+.lt-diff { margin: 8px 0 0; padding: 7px 10px; border-left: 3px solid var(--bk-ink, var(--gold-deep)); background: rgba(0,0,0,.035); font-size: 12.5px; line-height: 1.6; color: #3c3326; border-radius: 0 6px 6px 0; }
+.lt-take { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: #2b241a; }
+.lt-take::before { content: "✔ "; color: var(--bk-ink, var(--gold-deep)); }
+.lt-note { margin: 8px 0 0; padding: 7px 10px; font-size: 12px; line-height: 1.6; color: #5d5242; background: rgba(163,122,44,.08); border-radius: 8px; }
+.gb-pts { margin: 6px 0 0; padding-left: 1.2em; font-size: 12.5px; line-height: 1.65; color: #3c3326; }
+.gb-pts li::marker { color: var(--gold-deep); }
+.lt-ol { margin: 8px 0 0; padding-left: 1.4em; font-size: 13.5px; line-height: 1.75; color: #3c3326; }
+.lt-ol li::marker { color: var(--bk-ink, var(--gold-deep)); font-weight: 700; }
+.gb-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.gb-table th { background: var(--gold-deep); color: #fff; font-weight: 700; padding: 4px 6px; }
+.gb-table td { text-align: center; padding: 3px 6px; border-bottom: 1px solid #eadfc4; }
+.gb-table tr:nth-child(even) td { background: rgba(163,122,44,.07); }
+.lt-blank { display: inline-block; width: 3em; }
+.lt-links { list-style: none; margin: 8px 0 0; padding: 0; }
+.lt-links li + li { border-top: 1px solid #ece4d2; }
+.lt-links a, .lt-links button { font: inherit; display: flex; flex-direction: column; gap: 1px; width: 100%; text-align: left; padding: 8px 6px; background: none; border: 0; cursor: pointer; color: #2b241a; text-decoration: none; }
+.lt-links a:hover, .lt-links button:hover { background: rgba(163,122,44,.08); }
+.lt-links b { font-size: 13.5px; color: var(--bk-ink, var(--gold-deep)); }
+.lt-links small { font-size: 11.5px; color: #6b5d45; }
+.lt-qa { margin: 8px 0 0; padding-left: 1.4em; font-size: 13.5px; line-height: 1.7; color: #3c3326; }
+.lt-qa li { margin-bottom: 10px; }
+.lt-qa p { margin: 0; }
+.lt-qa details { margin-top: 4px; }
+.lt-qa summary { font-size: 12px; font-weight: 700; color: var(--bk-ink, var(--gold-deep)); cursor: pointer; }
+.lt-qa details p { margin-top: 4px; padding: 7px 10px; background: rgba(163,122,44,.08); border-radius: 8px; }
+.lt-more, .lt-calcbox { margin: 10px 0 0; border: 1px solid #e0d2b2; border-radius: 10px; padding: 8px 12px; }
+.lt-more summary, .lt-calcbox summary { font-size: 12.5px; font-weight: 700; color: var(--bk-ink, var(--gold-deep)); cursor: pointer; }
+.gb-rel { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.gb-rel button, .gb-rel span { font: inherit; font-size: 11.5px; font-weight: 700; color: var(--bk-ink, var(--gold-deep)); background: rgba(163,122,44,.1); border: 1px solid rgba(163,122,44,.35); border-radius: 999px; padding: 3px 10px; }
+.gb-rel button { cursor: pointer; }
+.gb-rel span { opacity: .65; cursor: default; }
+/* 文字の大きさ */
+html[data-tdfs="l"] .gb-term p, html[data-tdfs="l"] .lt-body, html[data-tdfs="l"] .lt-guide p { font-size: 15.5px; }
+html[data-tdfs="l"] .gb-term h3 { font-size: 18.4px; }
+html[data-tdfs="l"] .lt-simple { font-size: 16.5px; }
+html[data-tdfs="l"] .gb-pts, html[data-tdfs="l"] .gb-table, html[data-tdfs="l"] .gb-chhead p, html[data-tdfs="l"] .lt-dl, html[data-tdfs="l"] .lt-ol, html[data-tdfs="l"] .lt-qa { font-size: 14.4px; }
+html[data-tdfs="xl"] .gb-term p, html[data-tdfs="xl"] .lt-body, html[data-tdfs="xl"] .lt-guide p { font-size: 17.6px; }
+html[data-tdfs="xl"] .gb-term h3 { font-size: 20.8px; }
+html[data-tdfs="xl"] .lt-simple { font-size: 18.6px; }
+html[data-tdfs="xl"] .gb-pts, html[data-tdfs="xl"] .gb-table, html[data-tdfs="xl"] .gb-chhead p, html[data-tdfs="xl"] .lt-dl, html[data-tdfs="xl"] .lt-ol, html[data-tdfs="xl"] .lt-qa { font-size: 16.3px; }
+/* 本ごとの色 */
+.gbook.bk-gold { --bk: #e6c27a; --bk-ink: #8a6420; } .gbook.bk-pattern { --bk: #6f9a6a; --bk-ink: #3f6b3a; } .gbook.bk-usdjpy { --bk: #8fa8e6; --bk-ink: #3f5aa8; } .gbook.bk-fvg { --bk: #b9a3e3; --bk-ink: #5f4a9a; } .gbook.bk-first { --bk: #8fd8a8; --bk-ink: #2f7a4c; } .gbook.bk-tax { --bk: #e7a98c; --bk-ink: #9a4f2e; } .gbook.bk-retire { --bk: #e9a9c4; --bk-ink: #8f3d63; } .gbook.bk-walls { --bk: #64c2a3; --bk-ink: #226b52; } .gbook.bk-fire { --bk: #e2703a; --bk-ink: #93400f; } .gbook.bk-safetynet { --bk: #5cb87a; --bk-ink: #2c6e44; } .gbook.bk-loan { --bk: #c07f3e; --bk-ink: #7e4f1c; } .gbook.bk-aiside { --bk: #7d7bf0; --bk-ink: #4a3ec2; } .gbook.bk-med { --bk: #4f96b4; --bk-ink: #2c5d72; } .gbook.bk-safety { --bk: #c9971c; --bk-ink: #7d5c0d; } .gbook.bk-disaster { --bk: #2f5aa8; --bk-ink: #1e3c74; } .gbook.bk-indicators { --bk: #c0455a; --bk-ink: #822637; } .gbook.bk-regime { --bk: #1f7a6d; --bk-ink: #14524a; } .gbook.bk-parental { --bk: #9b5fa6; --bk-ink: #6d3a75; } .gbook.bk-taxes { --bk: #7f9233; --bk-ink: #55631f; } .gbook.bk-labor { --bk: #6d7f8f; --bk-ink: #3f4f5c; } .gbook.bk-social { --bk: #2e6b4f; --bk-ink: #1c4630; } .gbook.bk-company { --bk: #8a6d3b; --bk-ink: #634b1e; } .gbook.bk-bookkeeping { --bk: #5a4a7a; --bk-ink: #3e3254; } .gbook.bk-inheritance { --bk: #6e5a4e; --bk-ink: #453730; } .gbook.bk-insurance { --bk: #4f7d8a; --bk-ink: #2f4e58; } .gbook.bk-housing { --bk: #a8643c; --bk-ink: #7a4525; } .gbook.bk-childcare { --bk: #c98aa6; --bk-ink: #8f5273; } .gbook.bk-credit { --bk: #707a8c; --bk-ink: #454f5e; } .gbook.bk-nursing { --bk: #7a9b6d; --bk-ink: #47663c; } .gbook.bk-marriage { --bk: #b45a68; --bk-ink: #7e3542; } .gbook.bk-cards { --bk: #d98e4a; --bk-ink: #8a5a1d; }
+.gbook.bk-learn .gb-bar .gb-title { color: var(--bk); } .gbook.bk-learn .gb-prog i { background: var(--bk); }
+.gbook.bk-learn .gb-btn.gb-x { background: var(--bk); border-color: var(--bk); }
+.gbook.bk-learn .gb-cover small, .gbook.bk-learn .gb-chhead small, .gbook.bk-learn .gb-toc i, .gbook.bk-learn .gb-cover .gb-hint::before, .gbook.bk-learn .gb-pts li::marker { color: var(--bk-ink); }
+.gbook.bk-learn .gb-table th { background: var(--bk-ink); }
+/* 図の拡大 */
+.gb-zoom { position: fixed; inset: 0; z-index: 60; background: rgba(8,9,12,.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 50px 10px 16px; }
+.gb-zoom[hidden] { display: none; }
+.gb-zwrap { width: 100%; max-height: calc(100% - 60px); overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; display: flex; }
+.gb-zwrap img { display: block; width: min(100%, 1400px); height: auto; margin: auto; background: #f4f7f8; border-radius: 10px; cursor: zoom-in; }
+.gb-zoom.big .gb-zwrap img { width: 200%; max-width: none; cursor: zoom-out; }
+.gb-zx { position: absolute; top: calc(var(--safe-top) + 10px); right: 12px; }
+.gb-zcap { margin: 0; font-size: 12.5px; color: var(--ink-2); } .gb-zhint { margin: 0; font-size: 11px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+
+<div class="shelf" id="shelf" role="main" aria-label="小さな書斎（あゆさんの本棚）">
+  <div class="shf-glow" aria-hidden="true"></div>
+  <div class="shf-lamp" aria-hidden="true"><i class="cord"></i><i class="shade"></i><i class="bulb"></i></div>
+  <div class="shf-bar">
+    <span class="shf-title">小さな書斎</span>
+    <span class="shf-sub">読みたい本を、棚から取ってください</span>
+    <span class="shf-ded">あゆさんの本棚</span>
+  </div>
+  <div class="shf-body" id="shf-body"></div>
+</div>
+
+<div class="gbook bk-learn" id="gbook" hidden role="dialog" aria-modal="true" aria-label="本のリーダー">
+  <div class="gb-bar">
+    <span class="gb-title" id="gb-title"></span>
+    <span class="gb-chap" id="gb-chap"></span>
+    <button type="button" class="gb-btn" id="gb-fs" title="文字の大きさを変える">文字 大</button>
+    <button type="button" class="gb-btn" id="gb-toc-btn">目次</button>
+    <button type="button" class="gb-btn gb-x" id="gb-close">棚に戻る</button>
+  </div>
+  <div class="gb-stage" id="gb-stage">
+    <div class="gb-spread" id="gb-spread"></div>
+  </div>
+  <div class="gb-nav">
+    <button type="button" class="gb-btn" id="gb-prev">‹ 前のページ</button>
+    <span id="gb-pno"></span><div class="gb-prog"><i id="gb-prog"></i></div>
+    <button type="button" class="gb-btn" id="gb-next">次のページ ›</button>
+  </div>
+</div>
+
+<div class="gb-zoom" id="gb-zoom" hidden>
+  <button type="button" class="gb-btn gb-x gb-zx" id="gb-zclose">閉じる</button>
+  <div class="gb-zwrap" id="gb-zwrap"><img id="gb-zimg" alt=""></div>
+  <p class="gb-zcap" id="gb-zcap"></p>
+  <p class="gb-zhint">タップで拡大・縮小</p>
+</div>
+
+<script>
+"use strict";
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+/* ---------- 本の目録 ---------- */
+var BOOKS = {
+  first: { id: "first", title: "はじめての投資とトレード", en: "FIRST STEPS", icon: "🔰" },
+  gold: { id: "gold", title: "ゴールド入門", en: "GOLD TRADING BASICS", icon: "🪙" },
+  pattern: { id: "pattern", title: "パターン図鑑", en: "CHART PATTERNS", icon: "📗" },
+  usdjpy: { id: "usdjpy", title: "ドル円入門", en: "USD/JPY BASICS", icon: "💴" },
+  fvg: { id: "fvg", title: "FVG詳説", en: "FAIR VALUE GAP", icon: "📐" },
+  tax: { id: "tax", title: "確定申告ガイド", en: "TAX RETURN GUIDE", icon: "🧾" },
+  retire: { id: "retire", title: "退職と給付金の手続きガイド", en: "LEAVING WORK & BENEFITS", icon: "💼" },
+  walls: { id: "walls", title: "年収の壁と扶養のしくみ", en: "INCOME WALLS & DEPENDENTS", icon: "🧱" },
+  fire: { id: "fire", title: "FIREの設計図 ― 投資の組み合わせの作り方", en: "DESIGNING FIRE", icon: "🔥" },
+  safetynet: { id: "safetynet", title: "困ったときに読む本 ― 生活のセーフティーネット", en: "SAFETY NET GUIDE", icon: "🛟" },
+  loan: { id: "loan", title: "お金を借りる前に読む本 ― 上手な借り入れ、悪い借り入れ", en: "BORROWING GUIDE", icon: "💰" },
+  aiside: { id: "aiside", title: "AIと始める副業の教科書 ― クラウドワークス・アフィリエイト・コンテンツ販売", en: "AI SIDE-JOB TEXTBOOK", icon: "🤖" },
+  med: { id: "med", title: "家庭の医学 ― 体調を崩したときに開く本", en: "HOME MEDICINE", icon: "🩺" },
+  safety: { id: "safety", title: "巻き込まれたときに開く本 ― 犯罪・トラブルの安全マニュアル", en: "SAFETY MANUAL", icon: "🛡️" },
+  disaster: { id: "disaster", title: "災害のときに開く本 ― 避難と備えのマニュアル", en: "DISASTER MANUAL", icon: "🎒" },
+  indicators: { id: "indicators", title: "インジケーターの教科書 ― 使い方とトレードへの活かし方", en: "INDICATORS TEXTBOOK", icon: "📈" },
+  regime: { id: "regime", title: "相場の読み方 ― テクニカルとファンダメンタル", en: "READING THE MARKET", icon: "🌤️" },
+  parental: { id: "parental", title: "産休・育休の本 ― 休み方と手当の徹底まとめ", en: "MATERNITY & CHILDCARE LEAVE", icon: "👶" },
+  taxes: { id: "taxes", title: "税金一覧の本 ― 日本の税金を表で整理", en: "JAPAN TAX OVERVIEW", icon: "🧾" },
+  labor: { id: "labor", title: "職場のルールの本 ― 労働基準法と懲戒・残業・解雇", en: "WORKPLACE RULES", icon: "⚖️" },
+  social: { id: "social", title: "社会保険・年金と福利厚生の本", en: "SOCIAL INSURANCE & PENSIONS", icon: "🏛️" },
+  company: { id: "company", title: "法人化の本 ― 個人事業主と法人の徹底まとめ", en: "INCORPORATION & COMPANIES", icon: "🏢" },
+  bookkeeping: { id: "bookkeeping", title: "簿記・会計の本 ― 帳簿と決算書が読めるようになる本", en: "BOOKKEEPING & ACCOUNTING", icon: "📒" },
+  inheritance: { id: "inheritance", title: "相続と遺言、終活の本 ― 受け継ぐ仕組みと、自分の意思の残し方", en: "INHERITANCE & WILLS", icon: "🌿" },
+  insurance: { id: "insurance", title: "民間の保険の見方 ― 公的保険との切り分けと入り方", en: "PRIVATE INSURANCE GUIDE", icon: "☂️" },
+  housing: { id: "housing", title: "家と住宅ローンの本 ― 賃貸と購入、ローンの仕組みと付き合い方", en: "HOME & MORTGAGE GUIDE", icon: "🏠" },
+  childcare: { id: "childcare", title: "子育てと教育費の本 ― 誕生から自立までのお金と制度の地図", en: "CHILD-REARING & EDUCATION COSTS", icon: "🎒" },
+  credit: { id: "credit", title: "信用情報とカードの本 ― 記録の仕組みと、カードとの付き合い方", en: "CREDIT RECORDS & CARDS", icon: "💳" },
+  nursing: { id: "nursing", title: "介護の実務の本 ― 認定・サービス・費用と、家族を支える制度", en: "NURSING CARE IN PRACTICE", icon: "🌿" },
+  marriage: { id: "marriage", title: "結婚と離婚のお金と手続き ― 婚姻で変わる制度と、離婚の進め方・分け方", en: "MARRIAGE, DIVORCE & MONEY", icon: "💍" },
+  cards: { id: "cards", title: "チャートの読み方 ― 図解カード集", en: "CHART READING CARDS", icon: "📊" }
+};
+var LEARN = ["first", "gold", "pattern", "usdjpy", "fvg", "tax", "retire", "walls", "fire", "safetynet", "loan", "aiside", "med", "safety", "disaster", "indicators", "regime", "parental", "taxes", "labor", "social", "company", "bookkeeping", "inheritance", "insurance", "housing", "childcare", "credit", "nursing", "marriage", "cards"];
+var SHELF = {
+  first: { no: 1, lines: ["はじめての", "投資と", "トレード"], n: 37 },
+  gold: { no: 2, lines: ["ゴールド", "入門"], n: 85 },
+  usdjpy: { no: 3, lines: ["ドル円", "入門"], n: 47 },
+  pattern: { no: 4, lines: ["パターン", "図鑑"], n: 80 },
+  fvg: { no: 5, lines: ["FVG", "詳説"], n: 17 },
+  tax: { no: 6, lines: ["確定申告", "ガイド"], n: 49 },
+  retire: { no: 7, lines: ["退職と", "給付金の", "手続き"], n: 46 },
+  walls: { no: 8, lines: ["年収の壁と", "扶養の", "しくみ"], n: 32 },
+  fire: { no: 9, lines: ["FIREの", "設計図"], n: 31 },
+  safetynet: { no: 10, lines: ["困ったときに", "読む本"], n: 51 },
+  loan: { no: 11, lines: ["お金を", "借りる前に", "読む本"], n: 39 },
+  aiside: { no: 12, lines: ["AIと", "始める", "副業"], n: 46 },
+  med: { no: 13, lines: ["家庭の", "医学"], n: 55 },
+  safety: { no: 14, lines: ["巻き込まれた", "ときに開く本"], n: 41 },
+  disaster: { no: 15, lines: ["災害のときに", "開く本"], n: 38 },
+  indicators: { no: 16, lines: ["インジケーターの", "教科書"], n: 47 },
+  regime: { no: 17, lines: ["相場の", "読み方"], n: 32 },
+  parental: { no: 18, lines: ["産休・", "育休の本"], n: 54 },
+  taxes: { no: 19, lines: ["税金一覧の", "本"], n: 44 },
+  labor: { no: 20, lines: ["職場の", "ルールの本"], n: 53 },
+  social: { no: 21, lines: ["社会保険・", "年金と福利厚生"], n: 47 },
+  company: { no: 22, lines: ["法人化の", "本"], n: 45 },
+  bookkeeping: { no: 23, lines: ["簿記・", "会計の本"], n: 49 },
+  inheritance: { no: 24, lines: ["相続と", "遺言、終活"], n: 46 },
+  insurance: { no: 25, lines: ["民間の保険の", "見方"], n: 42 },
+  housing: { no: 26, lines: ["家と", "住宅ローンの本"], n: 39 },
+  childcare: { no: 27, lines: ["子育てと", "教育費の本"], n: 41 },
+  credit: { no: 28, lines: ["信用情報と", "カードの本"], n: 49 },
+  nursing: { no: 29, lines: ["介護の", "実務の本"], n: 44 },
+  marriage: { no: 30, lines: ["結婚と離婚の", "お金と手続き"], n: 44 },
+  cards: { no: 31, lines: ["チャートの", "読み方"], n: 65 }
+};
+var SHELF_CATS = [
+  { name: "投資とトレード", books: ["first", "gold", "usdjpy", "pattern", "fvg", "indicators", "regime", "cards"] },
+  { name: "暮らしと制度", books: ["retire", "walls", "fire", "safetynet", "loan", "med", "safety", "disaster", "parental", "taxes", "inheritance", "insurance", "housing", "childcare", "credit", "nursing", "marriage"] },
+  { name: "仕事と経営", books: ["tax", "aiside", "labor", "social", "company", "bookkeeping"] }
+];
+
+/* ---------- 本棚 ---------- */
+var shelfEl = document.getElementById("shelf"), shelfBody = document.getElementById("shf-body");
+function shelfLast() { try { return localStorage.getItem("ayu-lib-last") || ""; } catch (e) { return ""; } }
+function shelfCount(id) { var b = BOOKS[id]; return (b && b.data) ? b.data.chapters.reduce(function (a, c) { return a + c.terms.length; }, 0) : (SHELF[id] ? SHELF[id].n : 20); }
+function shelfW(n) { return Math.max(58, Math.min(142, Math.round(46 + n * 1.25))); }
+function shelfH(n) { return 170 + ((n * 7) % 4) * 5; }
+function shelfBookHtml(id, isNew) {
+  var m = SHELF[id], b = BOOKS[id], n = shelfCount(id), last = shelfLast() === id;
+  return '<button type="button" class="shf-book' + (last ? " has-ribbon" : "") + (isNew ? " is-new" : "") + '" data-book="' + id + '" data-shf-book="' + id + '" style="flex-grow:' + shelfW(n) + ';height:' + shelfH(n) + 'px" aria-label="' + esc(b.title) + 'を開く">' +
+    (last ? '<i class="shf-ribbon" aria-hidden="true"></i><span class="shf-tag">つづきから</span>' : "") +
+    '<span class="shf-badge" aria-hidden="true">' + m.no + '</span>' +
+    '<span class="shf-name">' + m.lines.map(function (s) { return esc(s); }).join("<br>") + '</span>' +
+    (isNew ? '<span class="shf-new" aria-hidden="true">新刊</span>' : "") + '</button>';
+}
+function paintLamp() {
+  var h = new Date().getHours();
+  var o = (h >= 5 && h < 10) ? .22 : (h >= 10 && h < 16) ? .1 : (h >= 16 && h < 19) ? .42 : .68;
+  shelfEl.style.setProperty("--lamp-o", String(o));
+}
+function renderShelf() {
+  var latest = LEARN[LEARN.length - 1];
+  shelfBody.innerHTML = SHELF_CATS.map(function (cat) {
+    var row = cat.books.map(function (id) { return shelfBookHtml(id, id === latest); }).join("");
+    return '<div class="shf-unit"><div class="shf-row">' + row + '</div>' +
+      '<div class="shf-board"><span class="shf-plate">' + cat.name + '</span></div></div>';
+  }).join("");
+  paintLamp();
+}
+shelfBody.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-shf-book]"); if (!b) return;
+  var id = b.getAttribute("data-shf-book");
+  b.classList.add("out");
+  setTimeout(function () { b.classList.remove("out"); openBook(id); }, 210);
+});
+renderShelf();
+</script>
+<script>
+"use strict";
+/* ---------- リーダー ---------- */
+var bookEl = document.getElementById("gbook"), stage = document.getElementById("gb-stage"), spread = document.getElementById("gb-spread");
+var titleEl = document.getElementById("gb-title"), chapEl = document.getElementById("gb-chap"), pnoEl = document.getElementById("gb-pno"), progEl = document.getElementById("gb-prog");
+var prevBtn = document.getElementById("gb-prev"), nextBtn = document.getElementById("gb-next");
+var BK = null, pages = [], cur = 0, built = "", termPage = {}, chStart = [], flipping = false;
+
+function loadBookData(id) {
+  if (window.BOOK_DATA && window.BOOK_DATA[id]) return Promise.resolve(window.BOOK_DATA[id]);
+  return new Promise(function (res, rej) {
+    var s = document.createElement("script");
+    s.src = "books/" + id + ".js";
+    s.onload = function () { (window.BOOK_DATA && window.BOOK_DATA[id]) ? res(window.BOOK_DATA[id]) : rej(new Error("no data")); };
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+function figHtml(f) {
+  return '<button type="button" class="lt-fig" data-zoom="' + esc(f.src) + '" data-alt="' + esc(f.alt || "") + '" aria-label="図を拡大：' + esc(f.alt || "図") + '"><img src="' + esc(f.src) + '" alt="' + esc(f.alt || "") + '" loading="lazy" decoding="async"><small>模式図（説明用）・タップで拡大</small></button>';
+}
+function blocksHtml(bs) {
+  return (bs || []).map(function (b) {
+    var k = b[0];
+    if (k === "p") return '<p>' + esc(b[1]) + '</p>';
+    if (k === "h") return '<h4>' + esc(b[1]) + '</h4>';
+    if (k === "note") return '<p class="lt-note">' + esc(b[1]) + '</p>';
+    if (k === "ol") return '<ol class="lt-ol">' + b[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>';
+    if (k === "fig") return figHtml({ src: b[1], alt: b[2] });
+    if (k === "table") return '<table class="gb-table lt-table"><thead><tr>' + b[1].map(function (x) { return '<th>' + esc(x) + '</th>'; }).join("") + '</tr></thead><tbody>' +
+      b[2].map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + (x ? esc(x) : '<span class="lt-blank"></span>') + '</td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table>';
+    if (k === "links") return '<ul class="lt-links">' + b[1].map(function (x) {
+      var ext = /^https?:/.test(x[0]);
+      return '<li>' + (ext ? '<a href="' + esc(x[0]) + '" target="_blank" rel="noopener">' : '<button type="button" data-ref="' + esc(x[0]) + '">') + '<b>' + esc(x[1]) + (ext ? ' ↗' : '') + '</b><small>' + esc(x[2] || "") + '</small>' + (ext ? '</a>' : '</button>') + '</li>';
+    }).join("") + '</ul>';
+    if (k === "qa") return '<ol class="lt-qa">' + b[1].map(function (x) { return '<li><p>' + esc(x[0]) + '</p><details><summary>答えを見る</summary><p>' + esc(x[1]) + '</p></details></li>'; }).join("") + '</ol>';
+    if (k === "sim") return '<p class="lt-note">（計算ツールは Desk One 本体で試せます）</p>';
+    return "";
+  }).join("");
+}
+function relHtml(rel) {
+  if (!rel || !rel.length) return "";
+  var chips = rel.map(function (r) {
+    var i = r.indexOf(":"), bid = i >= 0 ? r.slice(0, i) : "", tid = i >= 0 ? r.slice(i + 1) : r;
+    if (bid && BOOKS[bid]) return '<button type="button" data-ref="' + esc(r) + '">関連：' + esc(BOOKS[bid].title) + '</button>';
+    return '<span>' + esc(tid) + '</span>';
+  }).join("");
+  return '<div class="gb-rel">' + chips + '</div>';
+}
+var LV = { "最初に読む": 1, "初級": 1, "基礎": 1, "中級": 2, "応用": 2, "上級": 3, "発展": 3 };
+function learnHtml(L) {
+  var lv = L.level ? '<em class="lt-lv lv' + (LV[L.level] || 2) + '">' + esc(L.level) + '</em>' : "";
+  var head = '<h3>' + (L.no ? '<i class="lt-no">' + (L.id.charAt(0) === "p" ? "No." : "") + ("0" + L.no).slice(-2) + '</i>' : "") + esc(L.name) + lv + '</h3>' +
+    (L.aka && L.aka.length ? '<p class="lt-aka">' + esc(L.aka.join("・")) + '</p>' : "");
+  if (L.guide) return '<div class="gb-term lt lt-guide">' + head + blocksHtml(L.blocks) + relHtml(L.rel) + '</div>';
+  var s = "";
+  if (L.simple) s += '<p class="lt-simple"><b>ひと言でいうと</b>' + esc(L.simple) + '</p>';
+  if (L.fig) s += figHtml(L.fig);
+  var dl = [];
+  if (L.look) dl.push(["図のどこを見る", L.look]);
+  if (L.wait) dl.push(["次に何を待つ", L.wait]);
+  if (L.body) s += '<p class="lt-body">' + esc(L.body) + '</p>';
+  if (L.example) dl.push(["具体例", L.example]);
+  if (L.trap) dl.push(["よくある勘違い", L.trap]);
+  if (dl.length) s += '<dl class="lt-dl">' + dl.map(function (d) { return '<dt>' + esc(d[0]) + '</dt><dd>' + esc(d[1]) + '</dd>'; }).join("") + '</dl>';
+  if (L.diff) s += '<p class="lt-diff">' + esc(L.diff) + '</p>';
+  if (L.takeaway) s += '<p class="lt-take">' + esc(L.takeaway) + '</p>';
+  if (L.hide) s += '<p class="lt-note">' + esc(L.hide) + '</p>';
+  if (L.calc) s += '<p class="lt-note">（計算練習は Desk One 本体で試せます）</p>';
+  if (L.more) s += '<details class="lt-more"><summary>くわしい判定メモ</summary><dl class="lt-dl">' + L.more.map(function (d) { return '<dt>' + esc(d[0]) + '</dt><dd>' + esc(d[1]) + '</dd>'; }).join("") + '</dl></details>';
+  return '<div class="gb-term lt">' + head + s + relHtml(L.rel) + '</div>';
+}
+function pageSize() {
+  var w = stage.clientWidth - 28, h = stage.clientHeight - 8;
+  return { w: Math.floor(Math.min(w, 620)), h: Math.floor(h) };
+}
+function paginate() {
+  var sz = pageSize(), key = BK.data.id + sz.w + "x" + sz.h + (document.documentElement.getAttribute("data-tdfs") || "");
+  if (key === built) return; built = key;
+  var m = document.createElement("div"); m.className = "gb-measure";
+  m.innerHTML = '<div class="gb-page" style="width:' + sz.w + 'px;height:' + sz.h + 'px"><div class="gb-in"><div class="gb-run">x</div><div class="gb-body"></div></div><div class="gb-foot"><span>x</span></div></div>';
+  document.body.appendChild(m);
+  var inner = m.querySelector(".gb-in"), body = m.querySelector(".gb-body");
+  var fits = function () { return inner.scrollHeight <= inner.clientHeight + 1; };
+  pages = []; chStart = []; termPage = {};
+  function pack(items, makePage) {
+    var pg = makePage();
+    items.forEach(function (it) {
+      var save = body.innerHTML;
+      body.innerHTML = save + it.html;
+      if (!fits() && pg.html !== "") {
+        pages.push(pg); pg = makePage();
+        body.innerHTML = it.html;
+      }
+      if (it.termId) { termPage[it.termId] = pages.length; if (!pg.firstTerm) pg.firstTerm = it.termId; }
+      pg.html += it.html;
+    });
+    pages.push(pg);
+  }
+  /* 目次ページ：表紙＋章の一覧 */
+  var bm = 0; try { bm = +localStorage.getItem("ayu-lib-bm-" + BK.data.id) || 0; } catch (e) {}
+  var total = BK.data.chapters.reduce(function (a, c) { return a + c.terms.length; }, 0);
+  var cover = '<div class="gb-cover"><div class="gb-icon" aria-hidden="true">' + esc(BK.data.icon || "📖") + '</div>' +
+    '<small>' + esc(BK.data.en || "") + '</small><h1>' + esc(BK.data.title) + '</h1>' +
+    '<p>' + BK.data.chapters.length + '章・' + total + 'レッスン</p>' +
+    (BK.data.lead ? '<p class="gb-lead">' + esc(BK.data.lead) + '</p>' : "") +
+    (BK.data.version ? '<p class="gb-ver">' + esc(BK.data.version) + '</p>' : "") +
+    (bm > 0 ? '<button type="button" class="gb-resume" data-resume="1">つづきから読む</button>' : "") +
+    '<p class="gb-hint">左右にスワイプ、または下のボタンでページをめくれます</p></div>';
+  var tocItems = [{ html: cover }, { html: '<p class="gb-toch">目次</p><ul class="gb-toc">' }];
+  BK.data.chapters.forEach(function (c, ci) {
+    tocItems.push({ html: '<li><button type="button" data-ch="' + ci + '"><i>第' + (ci + 1) + '章</i><span><b>' + esc(c.t) + '</b>' + (c.s ? '<small>' + esc(c.s) + '</small>' : "") + '</span><em>' + c.terms.length + 'レッスン</em></button></li>' });
+  });
+  tocItems.push({ html: '</ul>' });
+  pack(tocItems, function () { return { kind: "toc", run: "目次", html: "" }; });
+  /* 本文ページ */
+  BK.data.chapters.forEach(function (c, ci) {
+    chStart[ci] = pages.length;
+    var head = '<div class="gb-chhead"><small>第' + (ci + 1) + '章</small><h2>' + esc(c.t) + '</h2><p>' + esc(c.s || "") + '・' + c.terms.length + 'レッスン</p></div>';
+    var items = [{ html: head }].concat(c.terms.map(function (t) { return { html: learnHtml(t), termId: t.id }; }));
+    var first = true;
+    pack(items, function () {
+      var run = "第" + (ci + 1) + "章　" + c.t + (first ? "" : "（つづき）"); first = false;
+      return { kind: "ch", ch: ci, run: run, html: "" };
+    });
+  });
+  m.remove();
+}
+function pageHtml(i) {
+  var p = pages[i]; if (!p) return "";
+  var sz = pageSize();
+  return '<div class="gb-page" style="width:' + sz.w + 'px"><div class="gb-in"><div class="gb-run">' + esc(p.run) + '</div><div class="gb-body">' + p.html + '</div></div>' +
+    '<div class="gb-foot"><span>' + esc(BK.data.title) + '</span><span>' + (i + 1) + ' / ' + pages.length + '</span></div></div>';
+}
+function reducedMotion() { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function show(i, dir) {
+  if (!pages.length) return;
+  i = Math.max(0, Math.min(pages.length - 1, i));
+  var old = cur, oldHtml = (dir && i !== old && !flipping) ? pageHtml(old) : "";
+  cur = i;
+  var html = pageHtml(i);
+  if (dir && oldHtml && !reducedMotion()) {
+    spread.innerHTML = html;
+    var pageEl = spread.firstChild, sr = stage.getBoundingClientRect(), pr = pageEl.getBoundingClientRect();
+    var flip = document.createElement("div");
+    flip.className = "gb-flip " + (dir > 0 ? "next" : "prev");
+    flip.style.cssText = "left:" + (pr.left - sr.left) + "px;top:" + (pr.top - sr.top) + "px;width:" + pr.width + "px;height:" + pr.height + "px";
+    flip.innerHTML = '<div class="gb-face front">' + oldHtml + '</div><div class="gb-face back">' + html + '</div><div class="gb-shade"></div>';
+    stage.appendChild(flip); flipping = true;
+    setTimeout(function () { flip.remove(); flipping = false; }, 620);
+  } else {
+    spread.innerHTML = html;
+    if (dir) { spread.classList.remove("turn-next", "turn-prev"); void spread.offsetWidth; spread.classList.add(dir > 0 ? "turn-next" : "turn-prev"); }
+  }
+  chapEl.textContent = pages[i].run;
+  pnoEl.textContent = (i + 1) + " / " + pages.length;
+  progEl.style.width = (pages.length > 1 ? (i / (pages.length - 1)) * 100 : 100) + "%";
+  prevBtn.disabled = i <= 0; nextBtn.disabled = i >= pages.length - 1;
+  try { localStorage.setItem("ayu-lib-bm-" + BK.data.id, String(i)); localStorage.setItem("ayu-lib-last", BK.data.id); } catch (e) {}
+}
+function openBook(id, termId) {
+  loadBookData(id).then(function (data) {
+    BOOKS[id].data = data; BK = { data: data };
+    bookEl.className = "gbook bk-learn bk-" + id;
+    titleEl.textContent = data.title;
+    built = ""; paginate();
+    bookEl.hidden = false;
+    var start = 0;
+    if (termId && termPage[termId] != null) start = termPage[termId];
+    show(start, 0);
+    var pg = spread.querySelector(".gb-in"); if (pg) pg.scrollTop = 0;
+  }).catch(function () { alert("本の読み込みに失敗しました"); });
+}
+function closeBook() { closeZoom(); bookEl.hidden = true; BK = null; renderShelf(); }
+prevBtn.addEventListener("click", function () { show(cur - 1, -1); });
+nextBtn.addEventListener("click", function () { show(cur + 1, 1); });
+document.getElementById("gb-close").addEventListener("click", closeBook);
+document.getElementById("gb-toc-btn").addEventListener("click", function () { show(0, cur > 0 ? -1 : 0); });
+var FS = ["", "l", "xl"], fsIdx = 0;
+try { fsIdx = Math.max(0, FS.indexOf(localStorage.getItem("ayu-lib-fs") || "")); document.documentElement.setAttribute("data-tdfs", FS[fsIdx]); } catch (e) {}
+document.getElementById("gb-fs").addEventListener("click", function () {
+  fsIdx = (fsIdx + 1) % FS.length;
+  document.documentElement.setAttribute("data-tdfs", FS[fsIdx]);
+  try { localStorage.setItem("ayu-lib-fs", FS[fsIdx]); } catch (e) {}
+  if (BK) { var ft = pages[cur] && pages[cur].firstTerm; built = ""; paginate(); show(ft && termPage[ft] != null ? termPage[ft] : Math.min(cur, pages.length - 1), 0); }
+});
+spread.addEventListener("click", function (e) {
+  var ch = e.target.closest("[data-ch]"); if (ch) { show(chStart[+ch.getAttribute("data-ch")], 1); return; }
+  var rs = e.target.closest("[data-resume]"); if (rs) { var bm = 0; try { bm = +localStorage.getItem("ayu-lib-bm-" + BK.data.id) || 0; } catch (err) {} show(Math.min(bm, pages.length - 1), 1); return; }
+  var rf = e.target.closest("[data-ref]");
+  if (rf) {
+    var r = rf.getAttribute("data-ref"), ci = r.indexOf(":"), bid = ci >= 0 ? r.slice(0, ci) : "", tid = ci >= 0 ? r.slice(ci + 1) : "";
+    if (bid && BOOKS[bid]) { if (BK && BK.data.id === bid) { if (termPage[tid] != null) show(termPage[tid], termPage[tid] > cur ? 1 : -1); } else openBook(bid, tid); }
+    return;
+  }
+  var z = e.target.closest("[data-zoom]"); if (z) { openZoom(z.getAttribute("data-zoom"), z.getAttribute("data-alt")); return; }
+});
+var sx = null, sy = 0;
+stage.addEventListener("pointerdown", function (e) { if (e.target.closest("button, a, details, summary")) { sx = null; return; } sx = e.clientX; sy = e.clientY; });
+stage.addEventListener("pointerup", function (e) {
+  if (sx == null) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) show(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+});
+document.addEventListener("keydown", function (e) {
+  if (bookEl.hidden) return;
+  if (e.key === "Escape") { if (!zoomEl.hidden) closeZoom(); else closeBook(); }
+  if (e.key === "ArrowRight") show(cur + 1, 1);
+  if (e.key === "ArrowLeft") show(cur - 1, -1);
+});
+var rzT = null;
+window.addEventListener("resize", function () {
+  if (bookEl.hidden || !BK) return;
+  clearTimeout(rzT);
+  rzT = setTimeout(function () { var ft = pages[cur] && pages[cur].firstTerm; built = ""; paginate(); show(ft && termPage[ft] != null ? termPage[ft] : Math.min(cur, pages.length - 1), 0); }, 200);
+});
+/* 図の拡大 */
+var zoomEl = document.getElementById("gb-zoom"), zimg = document.getElementById("gb-zimg"), zcap = document.getElementById("gb-zcap");
+function openZoom(src, alt) { zimg.src = src; zimg.alt = alt || ""; zcap.textContent = alt || ""; zoomEl.classList.remove("big"); zoomEl.hidden = false; }
+function closeZoom() { zoomEl.hidden = true; }
+document.getElementById("gb-zclose").addEventListener("click", closeZoom);
+zimg.addEventListener("click", function () { zoomEl.classList.toggle("big"); });
+zoomEl.addEventListener("click", function (e) { if (e.target === zoomEl) closeZoom(); });
+</script>
+</body>
+</html>
