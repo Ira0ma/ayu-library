@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="build" content="ayu-library-20261206">
 <title>小さな書斎 ― あゆさんの本棚</title>
-<link rel="icon" type="image/webp" href="icon.webp">
+<link rel="icon" id="favicon" type="image/webp" href="icon.webp">
 <link rel="apple-touch-icon" href="icon.webp">
 <style>
 :root {
@@ -54,6 +54,12 @@ button:active:not(:disabled) { opacity: .72; }
   font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 12px; letter-spacing: .18em; color: #38220c;
   background: linear-gradient(180deg, #dcb87e, #bd9250); border: 1px solid rgba(70, 44, 14, .6); border-radius: 3px; padding: 4px 12px;
   box-shadow: inset 0 1px 0 rgba(255, 246, 220, .75), 0 1px 2px rgba(0, 0, 0, .4); }
+.shf-icon { width: 40px; height: 40px; flex: none; align-self: center; object-fit: cover; border-radius: 10px;
+  border: 1px solid rgba(var(--gold-rgb), .55); box-shadow: 0 2px 8px rgba(0, 0, 0, .45); background: rgba(255, 255, 255, .06); }
+.shf-tools { position: relative; z-index: 2; display: flex; gap: 8px; justify-content: flex-end; padding: 8px 22px 0; }
+.shf-tools button { font-size: 11.5px; font-weight: 700; color: var(--ink-2); background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--glass-line); border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+.shf-tools button:hover { background: rgba(255, 255, 255, .12); }
 .shf-body { position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   display: flex; flex-direction: column; gap: 40px; padding: 18px 20px 34px; }
 .shf-unit { width: min(1120px, 100%); margin: 0 auto; flex: none; }
@@ -128,6 +134,8 @@ button:active:not(:disabled) { opacity: .72; }
 /* スマホ（狭い画面）：背表紙を大きめに折り返して並べる */
 @media (max-width: 700px) {
   .shf-bar { padding: 16px 14px 2px; gap: 8px; }
+  .shf-icon { width: 34px; height: 34px; border-radius: 8px; }
+  .shf-tools { padding: 6px 14px 0; }
   .shf-title { font-size: 20px; letter-spacing: .14em; }
   .shf-sub { display: none; }
   .shf-ded { font-size: 10.5px; padding: 3px 8px; }
@@ -290,9 +298,15 @@ html[data-tdfs="xl"] .gb-pts, html[data-tdfs="xl"] .gb-table, html[data-tdfs="xl
   <div class="shf-glow" aria-hidden="true"></div>
   <div class="shf-lamp" aria-hidden="true"><i class="cord"></i><i class="shade"></i><i class="bulb"></i></div>
   <div class="shf-bar">
+    <img class="shf-icon" id="shf-icon" src="icon.webp" alt="小さな書斎のアイコン">
     <span class="shf-title">小さな書斎</span>
     <span class="shf-sub">読みたい本を、棚から取ってください</span>
     <span class="shf-ded">あゆさんの本棚</span>
+  </div>
+  <div class="shf-tools">
+    <button type="button" id="icon-change">アイコンを変える</button>
+    <button type="button" id="icon-reset">もとのアイコンに戻す</button>
+    <input type="file" id="icon-file" accept="image/*" hidden>
   </div>
   <div class="shf-body" id="shf-body"></div>
 </div>
@@ -658,6 +672,58 @@ function closeZoom() { zoomEl.hidden = true; }
 document.getElementById("gb-zclose").addEventListener("click", closeZoom);
 zimg.addEventListener("click", function () { zoomEl.classList.toggle("big"); });
 zoomEl.addEventListener("click", function (e) { if (e.target === zoomEl) closeZoom(); });
+</script>
+<script>
+"use strict";
+/* ---------- アイコンのカスタマイズ ---------- */
+(function () {
+  var KEY = "ayu-lib-myicon", DEFAULT_ICON = "icon.webp";
+  var imgEl = document.getElementById("shf-icon"), favEl = document.getElementById("favicon");
+  var fileEl = document.getElementById("icon-file");
+  var changeBtn = document.getElementById("icon-change"), resetBtn = document.getElementById("icon-reset");
+  if (!imgEl || !fileEl || !changeBtn || !resetBtn) return;
+  function applyIcon(url) {
+    imgEl.src = url;
+    if (favEl) favEl.href = url;
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved) applyIcon(saved);
+  changeBtn.addEventListener("click", function () { fileEl.click(); });
+  fileEl.addEventListener("change", function () {
+    var f = fileEl.files && fileEl.files[0];
+    fileEl.value = "";
+    if (!f) return;
+    var objUrl = URL.createObjectURL(f);
+    var im = new Image();
+    im.onload = function () {
+      URL.revokeObjectURL(objUrl);
+      var side = Math.min(im.naturalWidth || im.width, im.naturalHeight || im.height);
+      if (!side) { alert("画像を読み込めませんでした"); return; }
+      var sx = ((im.naturalWidth || im.width) - side) / 2, sy = ((im.naturalHeight || im.height) - side) / 2;
+      var cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
+      var cx = cv.getContext("2d");
+      cx.drawImage(im, sx, sy, side, side, 0, 0, 256, 256);
+      var data = "";
+      try { data = cv.toDataURL("image/webp", 0.9); } catch (e) {}
+      if (!data || data.indexOf("data:image/webp") !== 0) { try { data = cv.toDataURL("image/jpeg", 0.9); } catch (e) { data = ""; } }
+      if (!data) { alert("画像を変換できませんでした"); return; }
+      try {
+        localStorage.setItem(KEY, data);
+      } catch (e) {
+        alert("保存できませんでした（空き容量が不足している可能性があります）");
+        return;
+      }
+      applyIcon(data);
+    };
+    im.onerror = function () { URL.revokeObjectURL(objUrl); alert("画像を読み込めませんでした"); };
+    im.src = objUrl;
+  });
+  resetBtn.addEventListener("click", function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    applyIcon(DEFAULT_ICON);
+  });
+})();
 </script>
 </body>
 </html>
